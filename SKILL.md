@@ -81,6 +81,12 @@ single trailing line.
   if reachable.
 - Flag NEEDS-ME when a message directed at me ends in a question/request and I
   have not replied in that thread since. Ignore FYIs and bot/CI noise.
+- Cross-correlate across surfaces before flagging: answers often land somewhere
+  other than where the question was asked (a DM question settled by a channel
+  post, a thread answered in a different thread). For each candidate question,
+  run ONE extra search on its topic keywords across all channels and DMs
+  (e.g. `<topic-keyword> after:<question-date>`); if the user has addressed
+  the topic anywhere since the question, drop the item.
 - Known blind spot: the MCP has no true "unread" state, so this is best-effort on
   mentions + trailing questions. Say so if the Slack scan is shallow.
 
