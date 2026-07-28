@@ -113,8 +113,9 @@ single trailing line.
   A next action owned by a teammate or CI is not needs-me.
 - A stale file whose last event is a mid-task tool call = the session likely
   died mid-work; flag it as "maybe".
-- Item text: the away_summary's next action. Include the resume hint
-  `claude --resume <session-id>`.
+- Item text: the away_summary's next action. Include the resume hint with the
+  FULL session id (`claude --resume <full-uuid>`) - the interactive resume
+  picker does not match short id fragments, so a truncated id is useless.
 - Caution: transcripts contain everything the agent saw, secrets included.
   Read them locally, quote only the away_summary line, never publish contents.
 
@@ -157,7 +158,7 @@ identical no matter which scans fired:
 ⚠️ 4 things waiting on you:
 - [review] <link> - Alex waiting on your review
 - [slack] <link> - unanswered question from this morning
-- [agent] fix idle: needs your eyes on the new UI (claude --resume 74204849)
+- [agent] fix idle: needs your eyes on the new UI (claude --resume 74204849-5fc3-4c44-bbd3-47a427a42d5d)
 - [memory] project-x - your next step
 ```
 
