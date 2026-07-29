@@ -12,16 +12,21 @@ description: >
   memory (unmerged PRs, blocked or next-step items). Outputs a verdict-first,
   prioritized list of only the things that actually need the user. Use on
   /waiting-on-me or "anything waiting on me?", "am I good?", "am I blocking
-  anyone?", "what needs my attention?". Read-only: it reports, it never
-  replies or resolves.
+  anyone?", "what needs my attention?". Every integration is read-only: it
+  reports, it never replies or resolves. The only thing it writes is its own
+  local state - dismissals the user asked it to stop tracking, and corrections
+  to stale memory notes its live scans disproved.
 ---
 
 # waiting-on-me - personal attention triage
 
 Answer one question: **is anything waiting on me right now?** Scan the sources
 below, keep only items that genuinely need the user, and lead with a verdict.
-This skill is READ-ONLY - it never posts, replies, resolves, or edits. It tells
-the user what needs them; they act.
+
+**Every integration is READ-ONLY.** Never post, reply, resolve, approve, assign,
+label, merge, or edit anything in GitHub, Linear, or Slack. This skill tells the
+user what needs them; they act. The only thing it writes is its own local state -
+see "What this skill may write" below.
 
 ## Identity (how "me" resolves per source) - EDIT THIS SECTION
 
@@ -135,7 +140,38 @@ single trailing line.
   have since merged - drop it if so). Mark anything you could not verify as
   "(from memory, unverified)".
 
+## What this skill may write
+
+Integrations stay read-only. This skill's own local state does not: two writes
+stop it from re-surfacing what the user already handled.
+
+**1. Dismissals.** When the user says an item is handled, irrelevant, or "stop
+tracking that", append it to `~/.claude/skills/waiting-on-me/dismissed.md` so it
+never surfaces again. One line per item, keyed by a stable id:
+
+    <stable-id> | <one-line why> | <YYYY-MM-DD> [| until:<YYYY-MM-DD>]
+
+Stable ids: PR url, Linear identifier, Slack permalink, session uuid, or a short
+slug for a memory line. Add `until:` only when the user defers rather than
+declines ("not this week"); a plain dismissal is permanent.
+
+**2. Corrections to stale memory.** Scan 7 reads point-in-time notes; scans 1-6
+read live state. When they disagree live wins, so fix the memory line and the next
+run stops redoing the same cross-check. Correct only what a scan in THIS run
+actually disproved (memory says "PR #123 open", GitHub says merged). Never rewrite
+memory on inference: if you could not verify it, leave the line alone and mark the
+item "(from memory, unverified)".
+
+Prefer dismissing at the source whenever an affordance exists - it is
+deterministic, needs no file, and every tool benefits rather than just this skill:
+remove yourself as a reviewer, unassign the ticket, resume or delete the session.
+Say which dismissals have one. Use `dismissed.md` only for what has no
+unsubscribe: Slack threads, memory lines, agent transcripts.
+
 ## Deciding "needs me" (be strict - false positives make this useless)
+
+Read `dismissed.md` first (skip if absent) and drop every item listed there,
+unless it carries an `until:` date that has now passed.
 
 Include an item only if the user must DO something. Exclude: resolved threads,
 threads where the user already replied last, approvals with no open questions,

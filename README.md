@@ -54,7 +54,29 @@ Then open the file and edit the **Identity** section (your GitHub login, default
 
 - Claude Code with the `gh` CLI authenticated (for the two PR scans)
 - Linear and Slack scans light up if those MCP connectors are available in your session; otherwise they're skipped and noted
-- The skill is read-only by design: it never replies, resolves, or edits anything
+- Every integration is read-only by design: it never replies, resolves, approves, assigns, or edits anything in GitHub, Linear, or Slack
+
+## Dismissing things
+
+Without state, a triage tool re-surfaces every item you already decided about. Tell
+Claude an item is handled or irrelevant and it appends one line to
+`~/.claude/skills/waiting-on-me/dismissed.md`, keyed by a stable id, so the item
+stops appearing:
+
+```
+https://github.com/org/repo/pull/2728 | 6k lines, no context, skipping | 2026-07-29
+ENG-981                               | not doing the loop label      | 2026-07-29
+```
+
+Add `until:<date>` when you're deferring rather than declining.
+
+Where the source system has an unsubscribe, use that instead - it's deterministic,
+needs no file, and every tool benefits: remove yourself as a reviewer, unassign the
+ticket, resume or delete the session. `dismissed.md` is for the rest.
+
+The same idea applies backwards: the `[memory]` scan reads point-in-time notes, so
+when a live scan disproves one (memory says a PR is open, GitHub says it merged) the
+skill corrects that note rather than re-deriving the same answer on every run.
 
 ## Origin
 
